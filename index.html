@@ -3,115 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HWID License Dashboard</title>
+  <title>KOCHI Panel — Keys, Games & Links</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #09090b; color: #e4e4e7; }
+    .card { background-color: #111114; border: 1px solid #27272a; }
+    .inp { background-color: #0b0b0e; border: 1px solid #27272a; color: #f4f4f5; }
+    .inp:focus { outline: none; border-color: #bef264; }
+    .btn-dark { background-color: #18181b; border: 1px solid #27272a; color: #e4e4e7; }
+    .btn-dark:hover { background-color: #27272a; }
+    .btn-lime { background-color: #bef264; color: #09090b; font-weight: 600; }
+    .btn-lime:hover { background-color: #d9f99d; }
+    .text-lime-accent { color: #bef264; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-zinc-900 border border-lime-400/50 text-sm text-lime-300 shadow-xl"></div>
 
   <!-- LOGIN / CONFIG MODAL -->
   <div id="loginModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 w-full max-w-md shadow-2xl">
-      <h2 class="text-xl font-bold mb-1 text-white">Koneksi Cloudflare Worker</h2>
-      <p class="text-xs text-slate-400 mb-4">Data ini hanya disimpan di browser lu (LocalStorage).</p>
+    <div class="card rounded-2xl p-6 w-full max-w-md shadow-2xl">
+      <h2 class="text-lg font-bold mb-1 text-white">Koneksi Cloudflare Worker</h2>
+      <p class="text-xs text-zinc-400 mb-4">Disimpan lokal di browser lu (LocalStorage).</p>
       <div class="space-y-3">
         <div>
-          <label class="text-xs text-slate-400">URL Cloudflare Worker</label>
-          <input id="cfgUrl" type="text" placeholder="https://hwid-api.nama-lu.workers.dev" class="w-full mt-1 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
+          <label class="text-xs text-zinc-400">URL Cloudflare Worker</label>
+          <input id="cfgUrl" type="text" placeholder="https://hwid-api.kochi-devv.workers.dev" class="inp w-full mt-1 px-3 py-2 rounded-lg text-sm" />
         </div>
         <div>
-          <label class="text-xs text-slate-400">Admin Secret</label>
-          <input id="cfgSecret" type="password" placeholder="Masukkan ADMIN_SECRET" class="w-full mt-1 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
+          <label class="text-xs text-zinc-400">Admin Secret</label>
+          <input id="cfgSecret" type="password" placeholder="Masukkan ADMIN_SECRET" class="inp w-full mt-1 px-3 py-2 rounded-lg text-sm" />
         </div>
-        <button onclick="saveConfig()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 rounded-lg font-semibold text-sm transition">
-          Masuk ke Dashboard
-        </button>
+        <div class="flex gap-2 pt-2">
+          <button onclick="saveConfig()" class="btn-lime flex-1 py-2 rounded-lg text-sm transition">Masuk ke Dashboard</button>
+          <button onclick="closeConfig()" class="btn-dark px-4 py-2 rounded-lg text-sm transition">Batal</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MAIN CONTAINER -->
-  <div class="max-w-6xl mx-auto p-4 md:p-8">
-    <!-- HEADER -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-      <div>
-        <h1 class="text-2xl font-bold text-white tracking-tight">HWID License Panel</h1>
-        <p class="text-sm text-slate-400">Manajemen Script 1 Key = 1 HWID (Cloudflare + GitHub)</p>
+  <!-- TOP NAV -->
+  <div class="max-w-7xl mx-auto px-4 md:px-6 pt-5 pb-12">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-1">
+        <button id="tabBtn-keys" onclick="switchTab('keys')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Keys</button>
+        <button id="tabBtn-games" onclick="switchTab('games')" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-zinc-800/80 text-white">Games</button>
+        <button id="tabBtn-links" onclick="switchTab('links')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Links</button>
       </div>
-      <div class="flex gap-2">
-        <button onclick="loadKeys()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm font-medium transition">Refresh</button>
-        <button onclick="openConfig()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm font-medium transition">Setting API</button>
+      <button onclick="openConfig()" class="btn-dark px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Setting API</button>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- TAB 1: KEYS -->
+    <!-- ================================================= -->
+    <div id="tab-keys" class="hidden space-y-6">
+      <!-- STATS -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="card p-4 rounded-xl">
+          <p class="text-xs text-zinc-400">Total Key</p>
+          <p id="statTotal" class="text-2xl font-bold mt-1">0</p>
+        </div>
+        <div class="card p-4 rounded-xl">
+          <p class="text-xs text-zinc-400">User / HWID Terkunci</p>
+          <p id="statBound" class="text-2xl font-bold text-lime-accent mt-1">0</p>
+        </div>
+        <div class="card p-4 rounded-xl">
+          <p class="text-xs text-zinc-400">Aktif</p>
+          <p id="statActive" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="card p-4 rounded-xl">
+          <p class="text-xs text-zinc-400">Banned / Expired</p>
+          <p id="statInactive" class="text-2xl font-bold text-rose-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- CREATE KEY -->
+      <div class="card rounded-2xl p-5">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-semibold text-zinc-300">Buat License Key Baru</h2>
+          <button onclick="loadKeys()" class="btn-dark px-3 py-1 rounded-lg text-xs">Refresh</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input id="inUsername" type="text" placeholder="Username Roblox (Kosong = Auto)" class="inp px-3 py-2 rounded-lg text-sm" />
+          <input id="inCustomKey" type="text" placeholder="Custom Key (Kosong = Auto)" class="inp px-3 py-2 rounded-lg text-sm" />
+          <input id="inDays" type="number" placeholder="Durasi Hari (0 = Lifetime)" value="30" class="inp px-3 py-2 rounded-lg text-sm" />
+          <button onclick="createKey()" class="btn-lime py-2 rounded-lg text-sm transition">+ Generate Key</button>
+        </div>
+      </div>
+
+      <!-- KEYS TABLE -->
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-zinc-800 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
+          <h2 class="text-sm font-semibold text-zinc-300">Daftar License</h2>
+          <input id="searchKeyInput" oninput="renderKeysTable()" type="text" placeholder="Cari key / username / HWID..." class="inp px-3 py-1.5 rounded-lg text-xs w-full sm:w-64" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-900/60 text-zinc-500 text-xs uppercase">
+              <tr>
+                <th class="p-4">License Key</th>
+                <th class="p-4">Username Roblox</th>
+                <th class="p-4">HWID</th>
+                <th class="p-4">Expired</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="keysTableBody" class="divide-y divide-zinc-800/70">
+              <tr><td colspan="6" class="p-6 text-center text-zinc-500">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- STATS -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <p class="text-xs text-slate-400">Total Key</p>
-        <p id="statTotal" class="text-2xl font-bold mt-1">0</p>
+    <!-- ================================================= -->
+    <!-- TAB 2: GAMES -->
+    <!-- ================================================= -->
+    <div id="tab-games" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- LEFT: FORM GAME -->
+      <div class="lg:col-span-5 card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">edit game (opsional)</label>
+            <select id="gameSelectEdit" onchange="onSelectEditGame(this.value)" class="inp w-full px-3 py-2.5 rounded-lg text-sm">
+              <option value="">— game baru —</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">slug</label>
+              <input id="gSlug" type="text" placeholder="throwfood" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">nama game</label>
+              <input id="gName" type="text" placeholder="Throw Food For Animals" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">place id</label>
+              <input id="gPlaceId" type="text" placeholder="120219252362013" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">build tag</label>
+              <input id="gBuildTag" type="text" placeholder="auto" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">file .lua</label>
+            <div class="inp rounded-lg px-3 py-2">
+              <input id="gFile" type="file" accept=".lua,.txt" onchange="onFileSelected(event)" class="text-xs text-zinc-300 w-full file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-zinc-200 file:text-zinc-900 hover:file:bg-white cursor-pointer" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">atau paste full source</label>
+            <textarea id="gSource" rows="7" placeholder="-- tempel seluruh source game baru di sini" class="inp w-full px-3 py-2.5 rounded-lg text-xs font-mono leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-1">
+            <button id="btnSaveGame" onclick="saveGame()" class="btn-lime px-5 py-2.5 rounded-lg text-sm transition">Simpan Game</button>
+            <button onclick="resetGameForm()" class="btn-dark px-5 py-2.5 rounded-lg text-sm transition">Kosongkan</button>
+          </div>
+        </div>
+
+        <p class="text-xs text-zinc-500 mt-5 leading-relaxed">
+          Source disimpan sebagai <span class="text-lime-accent font-mono">/g/&lt;slug&gt;.lua</span>. Kalau belum ada penanda <span class="text-lime-accent font-mono">KOCHI_BUILD</span>, worker nambahin sendiri di baris pertama.
+        </p>
       </div>
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <p class="text-xs text-slate-400">HWID Terkunci</p>
-        <p id="statBound" class="text-2xl font-bold text-blue-400 mt-1">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <p class="text-xs text-slate-400">Aktif</p>
-        <p id="statActive" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <p class="text-xs text-slate-400">Banned / Expired</p>
-        <p id="statInactive" class="text-2xl font-bold text-rose-400 mt-1">0</p>
+
+      <!-- RIGHT: LIST GAMES -->
+      <div class="lg:col-span-7 card rounded-2xl p-5 flex flex-col">
+        <div class="mb-4">
+          <label class="block text-xs text-zinc-400 mb-1.5">cari</label>
+          <div class="flex gap-2">
+            <input id="searchGameInput" oninput="renderGamesList()" type="text" placeholder="nama atau slug" class="inp flex-1 px-3 py-2 rounded-lg text-sm" />
+            <button onclick="loadGames()" class="btn-dark px-4 py-2 rounded-lg text-sm transition">Refresh</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left text-sm">
+            <thead class="text-zinc-500 text-xs uppercase border-b border-zinc-800">
+              <tr>
+                <th class="py-2.5 pr-3 font-medium">GAME</th>
+                <th class="py-2.5 px-3 font-medium">URL</th>
+                <th class="py-2.5 pl-3 text-right font-medium"></th>
+              </tr>
+            </thead>
+            <tbody id="gamesListBody" class="divide-y divide-zinc-800/80">
+              <tr><td colspan="3" class="py-8 text-center text-zinc-500">Memuat daftar game...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- CREATE KEY FORM -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 mb-8">
-      <h2 class="text-sm font-semibold text-slate-300 mb-3">Buat License Key Baru</h2>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <input id="inNote" type="text" placeholder="Nama Buyer / Catatan" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
-        <input id="inCustomKey" type="text" placeholder="Custom Key (Kosongkan = Auto)" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
-        <input id="inDays" type="number" placeholder="Durasi Hari (0 = Lifetime)" value="30" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
-        <button onclick="createKey()" class="py-2 bg-blue-600 hover:bg-blue-500 rounded-lg font-semibold text-sm transition">
-          + Generate Key
-        </button>
+    <!-- ================================================= -->
+    <!-- TAB 3: LINKS -->
+    <!-- ================================================= -->
+    <div id="tab-links" class="hidden space-y-5">
+      <div class="card rounded-2xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-white">Endpoint API Worker</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
+            <div class="truncate">
+              <p class="text-xs text-zinc-500">Verify Key + HWID + Username</p>
+              <p id="linkVerifyUrl" class="font-mono text-xs text-lime-accent truncate mt-0.5">-</p>
+            </div>
+            <button onclick="copyText(getApiUrl() + '/api/verify')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
+          </div>
+          <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
+            <div class="truncate">
+              <p class="text-xs text-zinc-500">Base URL Script</p>
+              <p id="linkBaseUrl" class="font-mono text-xs text-lime-accent truncate mt-0.5">-</p>
+            </div>
+            <button onclick="copyText(getApiUrl() + '/g/')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- TABLE -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-      <div class="p-4 border-b border-slate-800 flex justify-between items-center">
-        <h2 class="text-sm font-semibold text-slate-300">Daftar License</h2>
-        <input id="searchInput" oninput="renderTable()" type="text" placeholder="Cari key / buyer / HWID..." class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs w-56 focus:outline-none focus:border-blue-500" />
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase">
-            <tr>
-              <th class="p-4">License Key</th>
-              <th class="p-4">Buyer / Note</th>
-              <th class="p-4">HWID</th>
-              <th class="p-4">Expired</th>
-              <th class="p-4">Status</th>
-              <th class="p-4 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-800">
-            <tr><td colspan="6" class="p-6 text-center text-slate-500">Memuat data...</td></tr>
-          </tbody>
-        </table>
+      <div class="card rounded-2xl p-5">
+        <h2 class="text-sm font-semibold text-white mb-3">Quick Loadstring per Game</h2>
+        <div id="linksGameList" class="space-y-2.5">
+          <p class="text-xs text-zinc-500">Belum ada game yang tersimpan.</p>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     let allKeys = [];
+    let allGames = [];
+    let activeTab = "games";
 
     const getApiUrl = () => (localStorage.getItem("cf_api_url") || "").replace(/\/$/, "");
     const getSecret = () => localStorage.getItem("cf_admin_secret") || "";
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      showToast("Disalin ke clipboard!");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ["keys", "games", "links"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          btn.className = "px-4 py-2 rounded-lg text-sm font-medium transition bg-zinc-800/80 text-white";
+        } else {
+          btn.className = "px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white";
+        }
+      });
+      if (tab === "links") renderLinksTab();
+    }
 
     function openConfig() {
       document.getElementById("cfgUrl").value = getApiUrl();
       document.getElementById("cfgSecret").value = getSecret();
       document.getElementById("loginModal").classList.remove("hidden");
+    }
+
+    function closeConfig() {
+      if (getApiUrl() && getSecret()) {
+        document.getElementById("loginModal").classList.add("hidden");
+      }
     }
 
     function saveConfig() {
@@ -121,7 +301,7 @@
       localStorage.setItem("cf_api_url", url);
       localStorage.setItem("cf_admin_secret", secret);
       document.getElementById("loginModal").classList.add("hidden");
-      loadKeys();
+      initAll();
     }
 
     async function apiFetch(endpoint, options = {}) {
@@ -141,22 +321,20 @@
       return res.json();
     }
 
+    // ================= KEYS LOGIC =================
     async function loadKeys() {
-      if (!getApiUrl() || !getSecret()) return openConfig();
       try {
         const data = await apiFetch("/api/admin/keys");
         allKeys = data.keys || [];
-        updateStats();
-        renderTable();
-      } catch (e) {
-        console.error(e);
-      }
+        updateKeyStats();
+        renderKeysTable();
+      } catch (e) { console.error(e); }
     }
 
-    function updateStats() {
+    function updateKeyStats() {
       const now = Date.now();
       const total = allKeys.length;
-      const bound = allKeys.filter(k => k.hwid).length;
+      const bound = allKeys.filter(k => k.hwid || k.username).length;
       const inactive = allKeys.filter(k => k.status === "banned" || (k.expiresAt && k.expiresAt < now)).length;
       document.getElementById("statTotal").innerText = total;
       document.getElementById("statBound").innerText = bound;
@@ -164,17 +342,17 @@
       document.getElementById("statInactive").innerText = inactive;
     }
 
-    function renderTable() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
+    function renderKeysTable() {
+      const q = document.getElementById("searchKeyInput").value.toLowerCase();
       const filtered = allKeys.filter(k =>
         k.key.toLowerCase().includes(q) ||
-        (k.note || "").toLowerCase().includes(q) ||
+        (k.username || "").toLowerCase().includes(q) ||
         (k.hwid || "").toLowerCase().includes(q)
       );
 
-      const tbody = document.getElementById("tableBody");
+      const tbody = document.getElementById("keysTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada license key.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-zinc-500">Belum ada license key.</td></tr>`;
         return;
       }
 
@@ -185,20 +363,24 @@
         if (k.status === "banned") badge = `<span class="px-2 py-1 text-xs rounded-full bg-rose-500/10 text-rose-400">Banned</span>`;
         else if (isExpired) badge = `<span class="px-2 py-1 text-xs rounded-full bg-amber-500/10 text-amber-400">Expired</span>`;
 
+        const userDisplay = k.username
+          ? `<span class="text-lime-accent font-medium">@${esc(k.username)}</span>`
+          : `<span class="text-zinc-600">Auto-detect</span>`;
+
         return `
-          <tr class="hover:bg-slate-800/30 transition">
-            <td class="p-4 font-mono text-xs text-blue-300">
-              ${k.key}
-              <button onclick="navigator.clipboard.writeText('${k.key}')" class="ml-2 text-slate-500 hover:text-white" title="Copy">📋</button>
+          <tr class="hover:bg-zinc-900/50 transition">
+            <td class="p-4 font-mono text-xs text-zinc-200">
+              ${esc(k.key)}
+              <button onclick="copyText('${esc(k.key)}')" class="ml-2 text-zinc-500 hover:text-white">📋</button>
             </td>
-            <td class="p-4 text-slate-300">${k.note || "-"}</td>
-            <td class="p-4 font-mono text-xs text-slate-400">${k.hwid ? k.hwid.slice(0, 18) + (k.hwid.length > 18 ? "..." : "") : "<span class='text-slate-600'>Belum dipakai</span>"}</td>
-            <td class="p-4 text-xs text-slate-300">${expText}</td>
+            <td class="p-4 text-sm">${userDisplay}</td>
+            <td class="p-4 font-mono text-xs text-zinc-400">${k.hwid ? esc(k.hwid.slice(0, 16)) + (k.hwid.length > 16 ? "..." : "") : "<span class='text-zinc-600'>Belum dipakai</span>"}</td>
+            <td class="p-4 text-xs text-zinc-300">${expText}</td>
             <td class="p-4">${badge}</td>
             <td class="p-4 text-right space-x-1 whitespace-nowrap">
-              <button onclick="updateKey('${k.key}', 'reset_hwid')" class="px-2.5 py-1 bg-amber-600/20 hover:bg-amber-600/40 text-amber-400 rounded text-xs">Reset HWID</button>
-              <button onclick="updateKey('${k.key}', 'toggle_ban')" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-xs">${k.status === "banned" ? "Unban" : "Ban"}</button>
-              <button onclick="deleteKey('${k.key}')" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 rounded text-xs">Hapus</button>
+              <button onclick="updateKey('${esc(k.key)}', 'reset_lock')" class="btn-dark px-2.5 py-1 rounded text-xs text-amber-400">Reset Lock</button>
+              <button onclick="updateKey('${esc(k.key)}', 'toggle_ban')" class="btn-dark px-2.5 py-1 rounded text-xs">${k.status === "banned" ? "Unban" : "Ban"}</button>
+              <button onclick="deleteKey('${esc(k.key)}')" class="px-2.5 py-1 rounded text-xs border border-rose-500/40 text-rose-400 hover:bg-rose-500/10">Hapus</button>
             </td>
           </tr>
         `;
@@ -206,18 +388,19 @@
     }
 
     async function createKey() {
-      const note = document.getElementById("inNote").value;
+      const username = document.getElementById("inUsername").value;
       const customKey = document.getElementById("inCustomKey").value;
       const days = document.getElementById("inDays").value;
 
       const res = await apiFetch("/api/admin/keys", {
         method: "POST",
-        body: JSON.stringify({ note, customKey, days })
+        body: JSON.stringify({ username, customKey, days })
       });
 
       if (res.error) return alert(res.error);
-      document.getElementById("inNote").value = "";
+      document.getElementById("inUsername").value = "";
       document.getElementById("inCustomKey").value = "";
+      showToast("License key berhasil dibuat!");
       loadKeys();
     }
 
@@ -226,17 +409,191 @@
         method: "PUT",
         body: JSON.stringify({ action })
       });
+      showToast("License diupdate!");
       loadKeys();
     }
 
     async function deleteKey(key) {
       if (!confirm(`Yakin mau hapus key ${key}?`)) return;
       await apiFetch(`/api/admin/keys/${encodeURIComponent(key)}`, { method: "DELETE" });
+      showToast("License dihapus!");
       loadKeys();
     }
 
-    // Init
-    loadKeys();
+    // ================= GAMES LOGIC =================
+    async function loadGames() {
+      try {
+        const data = await apiFetch("/api/admin/games");
+        allGames = data.games || [];
+        renderGameDropdown();
+        renderGamesList();
+        if (activeTab === "links") renderLinksTab();
+      } catch (e) { console.error(e); }
+    }
+
+    function renderGameDropdown() {
+      const sel = document.getElementById("gameSelectEdit");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">— game baru —</option>` +
+        allGames.map(g => `<option value="${esc(g.slug)}">${esc(g.name)} (${esc(g.slug)})</option>`).join("");
+      if (allGames.some(g => g.slug === currentVal)) sel.value = currentVal;
+    }
+
+    function renderGamesList() {
+      const q = document.getElementById("searchGameInput").value.toLowerCase();
+      const filtered = allGames.filter(g =>
+        g.name.toLowerCase().includes(q) || g.slug.toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById("gamesListBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-zinc-500">Belum ada game. Tambah di form kiri.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(g => {
+        const fullUrl = `${getApiUrl()}/g/${g.slug}.lua`;
+        const metaLine = [
+          esc(g.slug),
+          `${g.size || 0} B`,
+          esc(g.buildTag || g.slug),
+          g.placeId ? `place ${esc(g.placeId)}` : null
+        ].filter(Boolean).join(" · ");
+
+        return `
+          <tr class="hover:bg-zinc-900/40 transition">
+            <td class="py-3.5 pr-3">
+              <div class="font-semibold text-white text-sm">${esc(g.name)}</div>
+              <div class="text-xs text-zinc-500 mt-0.5 font-mono">${metaLine}</div>
+            </td>
+            <td class="py-3.5 px-3 font-mono text-xs text-lime-accent whitespace-nowrap">
+              /g/${esc(g.slug)}.lua
+            </td>
+            <td class="py-3.5 pl-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="editGame('${esc(g.slug)}')" class="btn-dark px-2.5 py-1 rounded-md text-xs">edit</button>
+              <button onclick="copyText('${esc(fullUrl)}')" class="btn-dark px-2.5 py-1 rounded-md text-xs">copy</button>
+              <a href="${esc(fullUrl)}" target="_blank" class="btn-dark inline-block px-2.5 py-1 rounded-md text-xs">buka</a>
+              <button onclick="deleteGame('${esc(g.slug)}')" class="px-2.5 py-1 rounded-md text-xs border border-rose-500/40 text-rose-400 hover:bg-rose-500/10">hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function onFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("gSource").value = e.target.result;
+        if (!document.getElementById("gSlug").value.trim()) {
+          const baseName = file.name.replace(/\.[^/.]+$/, "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+          document.getElementById("gSlug").value = baseName;
+        }
+        showToast(`File ${file.name} dimuat!`);
+      };
+      reader.readAsText(file);
+    }
+
+    async function onSelectEditGame(slug) {
+      if (!slug) return resetGameForm();
+      await editGame(slug);
+    }
+
+    async function editGame(slug) {
+      try {
+        showToast(`Memuat source ${slug}...`);
+        const data = await apiFetch(`/api/admin/games/${encodeURIComponent(slug)}`);
+        if (data.error) return alert(data.error);
+        document.getElementById("gameSelectEdit").value = data.meta.slug;
+        document.getElementById("gSlug").value = data.meta.slug;
+        document.getElementById("gName").value = data.meta.name || "";
+        document.getElementById("gPlaceId").value = data.meta.placeId || "";
+        document.getElementById("gBuildTag").value = data.meta.buildTag || "";
+        document.getElementById("gSource").value = data.source || "";
+      } catch (e) { console.error(e); }
+    }
+
+    function resetGameForm() {
+      document.getElementById("gameSelectEdit").value = "";
+      document.getElementById("gSlug").value = "";
+      document.getElementById("gName").value = "";
+      document.getElementById("gPlaceId").value = "";
+      document.getElementById("gBuildTag").value = "";
+      document.getElementById("gFile").value = "";
+      document.getElementById("gSource").value = "";
+    }
+
+    async function saveGame() {
+      const btn = document.getElementById("btnSaveGame");
+      const slug = document.getElementById("gSlug").value.trim();
+      const name = document.getElementById("gName").value.trim();
+      const placeId = document.getElementById("gPlaceId").value.trim();
+      const buildTag = document.getElementById("gBuildTag").value.trim();
+      const source = document.getElementById("gSource").value;
+
+      if (!slug || !source.trim()) return alert("Slug dan Source .lua wajib diisi bro!");
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await apiFetch("/api/admin/games", {
+          method: "POST",
+          body: JSON.stringify({ slug, name, placeId, buildTag, source })
+        });
+        if (res.error) return alert(res.error);
+        showToast(`Game /g/${res.game.slug}.lua tersimpan!`);
+        resetGameForm();
+        loadGames();
+      } catch (e) {
+        alert("Gagal menyimpan game.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Game";
+      }
+    }
+
+    async function deleteGame(slug) {
+      if (!confirm(`Yakin mau hapus game /g/${slug}.lua?`)) return;
+      await apiFetch(`/api/admin/games/${encodeURIComponent(slug)}`, { method: "DELETE" });
+      showToast(`Game ${slug} dihapus!`);
+      if (document.getElementById("gSlug").value === slug) resetGameForm();
+      loadGames();
+    }
+
+    // ================= LINKS TAB =================
+    function renderLinksTab() {
+      const base = getApiUrl();
+      document.getElementById("linkVerifyUrl").textContent = `${base}/api/verify`;
+      document.getElementById("linkBaseUrl").textContent = `${base}/g/<slug>.lua`;
+
+      const container = document.getElementById("linksGameList");
+      if (!allGames.length) {
+        container.innerHTML = `<p class="text-xs text-zinc-500">Belum ada game yang tersimpan.</p>`;
+        return;
+      }
+
+      container.innerHTML = allGames.map(g => {
+        const loader = `loadstring(game:HttpGet("${base}/g/${g.slug}.lua"))()`;
+        return `
+          <div class="inp rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-white">${esc(g.name)} <span class="text-xs text-zinc-500 font-mono">(${esc(g.slug)})</span></p>
+              <p class="font-mono text-xs text-lime-accent truncate mt-0.5">${esc(loader)}</p>
+            </div>
+            <button onclick='copyText(${JSON.stringify(loader)})' class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy loadstring</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function initAll() {
+      if (!getApiUrl() || !getSecret()) return openConfig();
+      loadKeys();
+      loadGames();
+    }
+
+    initAll();
   </script>
 </body>
 </html>
