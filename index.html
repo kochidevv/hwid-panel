@@ -48,8 +48,8 @@
   <div class="max-w-7xl mx-auto px-4 md:px-6 pt-5 pb-12">
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center gap-1">
-        <button id="tabBtn-keys" onclick="switchTab('keys')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Keys</button>
-        <button id="tabBtn-games" onclick="switchTab('games')" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-zinc-800/80 text-white">Games</button>
+        <button id="tabBtn-keys" onclick="switchTab('keys')" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-zinc-800/80 text-white">Keys</button>
+        <button id="tabBtn-games" onclick="switchTab('games')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Games</button>
         <button id="tabBtn-links" onclick="switchTab('links')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Links</button>
       </div>
       <button onclick="openConfig()" class="btn-dark px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Setting API</button>
@@ -58,7 +58,7 @@
     <!-- ================================================= -->
     <!-- TAB 1: KEYS -->
     <!-- ================================================= -->
-    <div id="tab-keys" class="hidden space-y-6">
+    <div id="tab-keys" class="space-y-6">
       <!-- STATS -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="card p-4 rounded-xl">
@@ -77,6 +77,18 @@
           <p class="text-xs text-zinc-400">Banned / Expired</p>
           <p id="statInactive" class="text-2xl font-bold text-rose-400 mt-1">0</p>
         </div>
+      </div>
+
+      <!-- LOADSTRING BUYER BOX -->
+      <div class="card rounded-2xl p-5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Loadstring Buyer (Siap Pakai)</h2>
+            <p class="text-xs text-zinc-500">Ganti key sesuai buyer, atau klik tombol <span class="text-lime-accent">Copy Loader</span> langsung di baris key di bawah.</p>
+          </div>
+          <button onclick="copyDefaultLoader()" class="btn-lime px-3.5 py-1.5 rounded-lg text-xs shrink-0 transition">Copy Loadstring</button>
+        </div>
+        <pre id="keysLoaderPreview" class="inp rounded-xl p-3.5 font-mono text-xs text-lime-accent overflow-x-auto leading-relaxed"></pre>
       </div>
 
       <!-- CREATE KEY -->
@@ -122,7 +134,7 @@
     <!-- ================================================= -->
     <!-- TAB 2: GAMES -->
     <!-- ================================================= -->
-    <div id="tab-games" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div id="tab-games" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- LEFT: FORM GAME -->
       <div class="lg:col-span-5 card rounded-2xl p-5 flex flex-col justify-between">
         <div class="space-y-4">
@@ -174,7 +186,7 @@
         </div>
 
         <p class="text-xs text-zinc-500 mt-5 leading-relaxed">
-          Source disimpan sebagai <span class="text-lime-accent font-mono">/g/&lt;slug&gt;.lua</span>. Kalau belum ada penanda <span class="text-lime-accent font-mono">KOCHI_BUILD</span>, worker nambahin sendiri di baris pertama.
+          Source disimpan aman di Cloudflare KV (tidak bisa dibuka tanpa Key). Kalau belum ada penanda <span class="text-lime-accent font-mono">KOCHI_BUILD</span>, worker nambahin sendiri di baris pertama.
         </p>
       </div>
 
@@ -193,7 +205,7 @@
             <thead class="text-zinc-500 text-xs uppercase border-b border-zinc-800">
               <tr>
                 <th class="py-2.5 pr-3 font-medium">GAME</th>
-                <th class="py-2.5 px-3 font-medium">URL</th>
+                <th class="py-2.5 px-3 font-medium">SLUG</th>
                 <th class="py-2.5 pl-3 text-right font-medium"></th>
               </tr>
             </thead>
@@ -209,9 +221,29 @@
     <!-- TAB 3: LINKS -->
     <!-- ================================================= -->
     <div id="tab-links" class="hidden space-y-5">
-      <div class="card rounded-2xl p-5 space-y-4">
+      <!-- UNIVERSAL LOADER -->
+      <div class="card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Universal Loadstring (Auto-Detect Game via PlaceId)</h2>
+            <p class="text-xs text-zinc-500">Kasih 2 baris ini ke buyer (ganti KEY sesuai key buyer).</p>
+          </div>
+          <button onclick="copyDefaultLoader()" class="btn-lime px-3.5 py-1.5 rounded-lg text-xs shrink-0 transition">Copy Loadstring</button>
+        </div>
+        <pre id="linksUniversalLoader" class="inp rounded-xl p-3.5 font-mono text-xs text-lime-accent overflow-x-auto leading-relaxed"></pre>
+      </div>
+
+      <!-- ENDPOINTS -->
+      <div class="card rounded-2xl p-5 space-y-3">
         <h2 class="text-sm font-semibold text-white">Endpoint API Worker</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
+            <div class="truncate">
+              <p class="text-xs text-zinc-500">Loader URL</p>
+              <p id="linkLoaderUrl" class="font-mono text-xs text-lime-accent truncate mt-0.5">-</p>
+            </div>
+            <button onclick="copyText(getApiUrl() + '/loader')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
+          </div>
           <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
             <div class="truncate">
               <p class="text-xs text-zinc-500">Verify Key + HWID + Username</p>
@@ -219,18 +251,13 @@
             </div>
             <button onclick="copyText(getApiUrl() + '/api/verify')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
           </div>
-          <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
-            <div class="truncate">
-              <p class="text-xs text-zinc-500">Base URL Script</p>
-              <p id="linkBaseUrl" class="font-mono text-xs text-lime-accent truncate mt-0.5">-</p>
-            </div>
-            <button onclick="copyText(getApiUrl() + '/g/')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
-          </div>
         </div>
       </div>
 
+      <!-- PER-GAME LOADER -->
       <div class="card rounded-2xl p-5">
-        <h2 class="text-sm font-semibold text-white mb-3">Quick Loadstring per Game</h2>
+        <h2 class="text-sm font-semibold text-white mb-1">Loadstring Khusus per Game (Paksa Slug)</h2>
+        <p class="text-xs text-zinc-500 mb-3">Pakai ini kalau lu mau paksa jalanin game tertentu tanpa cek PlaceId.</p>
         <div id="linksGameList" class="space-y-2.5">
           <p class="text-xs text-zinc-500">Belum ada game yang tersimpan.</p>
         </div>
@@ -241,7 +268,7 @@
   <script>
     let allKeys = [];
     let allGames = [];
-    let activeTab = "games";
+    let activeTab = "keys";
 
     const getApiUrl = () => (localStorage.getItem("cf_api_url") || "").replace(/\/$/, "");
     const getSecret = () => localStorage.getItem("cf_admin_secret") || "";
@@ -263,9 +290,37 @@
       window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
     }
 
-    function copyText(text) {
+    function copyText(text, msg = "Disalin ke clipboard!") {
       navigator.clipboard.writeText(text);
-      showToast("Disalin ke clipboard!");
+      showToast(msg);
+    }
+
+    function buildLoaderSnippet(keyStr, gameSlug = null) {
+      const base = getApiUrl() || "https://hwid-api.kochi-devv.workers.dev";
+      const lines = [`getgenv().Key = "${keyStr}"`];
+      if (gameSlug) lines.push(`getgenv().Game = "${gameSlug}"`);
+      lines.push(`loadstring(game:HttpGet("${base}/loader"))()`);
+      return lines.join("\n");
+    }
+
+    function getSampleKey() {
+      return (allKeys.length > 0 && allKeys[0].key) ? allKeys[0].key : "KEY-XXXX-XXXX-XXXX";
+    }
+
+    function updateLoaderPreviews() {
+      const snippet = buildLoaderSnippet(getSampleKey());
+      const keysEl = document.getElementById("keysLoaderPreview");
+      const linksEl = document.getElementById("linksUniversalLoader");
+      if (keysEl) keysEl.textContent = snippet;
+      if (linksEl) linksEl.textContent = snippet;
+    }
+
+    function copyDefaultLoader() {
+      copyText(buildLoaderSnippet(getSampleKey()), "Loadstring disalin!");
+    }
+
+    function copyKeyLoader(key) {
+      copyText(buildLoaderSnippet(key), `Loader untuk ${key} disalin!`);
     }
 
     function switchTab(tab) {
@@ -327,6 +382,7 @@
         const data = await apiFetch("/api/admin/keys");
         allKeys = data.keys || [];
         updateKeyStats();
+        updateLoaderPreviews();
         renderKeysTable();
       } catch (e) { console.error(e); }
     }
@@ -369,15 +425,16 @@
 
         return `
           <tr class="hover:bg-zinc-900/50 transition">
-            <td class="p-4 font-mono text-xs text-zinc-200">
+            <td class="p-4 font-mono text-xs text-zinc-200 whitespace-nowrap">
               ${esc(k.key)}
-              <button onclick="copyText('${esc(k.key)}')" class="ml-2 text-zinc-500 hover:text-white">📋</button>
+              <button onclick="copyText('${esc(k.key)}', 'Key disalin!')" class="ml-1.5 text-zinc-500 hover:text-white" title="Copy Key">📋</button>
             </td>
             <td class="p-4 text-sm">${userDisplay}</td>
             <td class="p-4 font-mono text-xs text-zinc-400">${k.hwid ? esc(k.hwid.slice(0, 16)) + (k.hwid.length > 16 ? "..." : "") : "<span class='text-zinc-600'>Belum dipakai</span>"}</td>
             <td class="p-4 text-xs text-zinc-300">${expText}</td>
             <td class="p-4">${badge}</td>
             <td class="p-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="copyKeyLoader('${esc(k.key)}')" class="px-2.5 py-1 rounded text-xs border border-lime-400/40 text-lime-accent hover:bg-lime-400/10">Copy Loader</button>
               <button onclick="updateKey('${esc(k.key)}', 'reset_lock')" class="btn-dark px-2.5 py-1 rounded text-xs text-amber-400">Reset Lock</button>
               <button onclick="updateKey('${esc(k.key)}', 'toggle_ban')" class="btn-dark px-2.5 py-1 rounded text-xs">${k.status === "banned" ? "Unban" : "Ban"}</button>
               <button onclick="deleteKey('${esc(k.key)}')" class="px-2.5 py-1 rounded text-xs border border-rose-500/40 text-rose-400 hover:bg-rose-500/10">Hapus</button>
@@ -452,13 +509,14 @@
       }
 
       tbody.innerHTML = filtered.map(g => {
-        const fullUrl = `${getApiUrl()}/g/${g.slug}.lua`;
         const metaLine = [
           esc(g.slug),
           `${g.size || 0} B`,
           esc(g.buildTag || g.slug),
           g.placeId ? `place ${esc(g.placeId)}` : null
         ].filter(Boolean).join(" · ");
+
+        const loaderCode = buildLoaderSnippet(getSampleKey(), g.slug);
 
         return `
           <tr class="hover:bg-zinc-900/40 transition">
@@ -467,12 +525,11 @@
               <div class="text-xs text-zinc-500 mt-0.5 font-mono">${metaLine}</div>
             </td>
             <td class="py-3.5 px-3 font-mono text-xs text-lime-accent whitespace-nowrap">
-              /g/${esc(g.slug)}.lua
+              ${esc(g.slug)}
             </td>
             <td class="py-3.5 pl-3 text-right whitespace-nowrap space-x-1">
               <button onclick="editGame('${esc(g.slug)}')" class="btn-dark px-2.5 py-1 rounded-md text-xs">edit</button>
-              <button onclick="copyText('${esc(fullUrl)}')" class="btn-dark px-2.5 py-1 rounded-md text-xs">copy</button>
-              <a href="${esc(fullUrl)}" target="_blank" class="btn-dark inline-block px-2.5 py-1 rounded-md text-xs">buka</a>
+              <button onclick='copyText(${JSON.stringify(loaderCode)}, "Loader game disalin!")' class="btn-dark px-2.5 py-1 rounded-md text-xs">copy loader</button>
               <button onclick="deleteGame('${esc(g.slug)}')" class="px-2.5 py-1 rounded-md text-xs border border-rose-500/40 text-rose-400 hover:bg-rose-500/10">hapus</button>
             </td>
           </tr>
@@ -542,7 +599,7 @@
           body: JSON.stringify({ slug, name, placeId, buildTag, source })
         });
         if (res.error) return alert(res.error);
-        showToast(`Game /g/${res.game.slug}.lua tersimpan!`);
+        showToast(`Game ${res.game.slug} tersimpan!`);
         resetGameForm();
         loadGames();
       } catch (e) {
@@ -554,7 +611,7 @@
     }
 
     async function deleteGame(slug) {
-      if (!confirm(`Yakin mau hapus game /g/${slug}.lua?`)) return;
+      if (!confirm(`Yakin mau hapus game ${slug}?`)) return;
       await apiFetch(`/api/admin/games/${encodeURIComponent(slug)}`, { method: "DELETE" });
       showToast(`Game ${slug} dihapus!`);
       if (document.getElementById("gSlug").value === slug) resetGameForm();
@@ -564,8 +621,9 @@
     // ================= LINKS TAB =================
     function renderLinksTab() {
       const base = getApiUrl();
+      document.getElementById("linkLoaderUrl").textContent = `${base}/loader`;
       document.getElementById("linkVerifyUrl").textContent = `${base}/api/verify`;
-      document.getElementById("linkBaseUrl").textContent = `${base}/g/<slug>.lua`;
+      updateLoaderPreviews();
 
       const container = document.getElementById("linksGameList");
       if (!allGames.length) {
@@ -574,14 +632,14 @@
       }
 
       container.innerHTML = allGames.map(g => {
-        const loader = `loadstring(game:HttpGet("${base}/g/${g.slug}.lua"))()`;
+        const loader = buildLoaderSnippet(getSampleKey(), g.slug);
         return `
-          <div class="inp rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-sm font-medium text-white">${esc(g.name)} <span class="text-xs text-zinc-500 font-mono">(${esc(g.slug)})</span></p>
-              <p class="font-mono text-xs text-lime-accent truncate mt-0.5">${esc(loader)}</p>
+          <div class="inp rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-white mb-1">${esc(g.name)} <span class="text-xs text-zinc-500 font-mono">(${esc(g.slug)})</span></p>
+              <pre class="font-mono text-xs text-lime-accent overflow-x-auto leading-relaxed">${esc(loader)}</pre>
             </div>
-            <button onclick='copyText(${JSON.stringify(loader)})' class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy loadstring</button>
+            <button onclick='copyText(${JSON.stringify(loader)}, "Loader game disalin!")' class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy loader</button>
           </div>
         `;
       }).join("");
@@ -589,6 +647,7 @@
 
     function initAll() {
       if (!getApiUrl() || !getSecret()) return openConfig();
+      updateLoaderPreviews();
       loadKeys();
       loadGames();
     }
