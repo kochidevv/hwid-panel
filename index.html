@@ -3,267 +3,508 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KOCHI Panel — Keys, Games & Links</title>
+  <title>KOCHI Panel — License & Script Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    body { background-color: #09090b; color: #e4e4e7; }
-    .card { background-color: #111114; border: 1px solid #27272a; }
-    .inp { background-color: #0b0b0e; border: 1px solid #27272a; color: #f4f4f5; }
-    .inp:focus { outline: none; border-color: #bef264; }
-    .btn-dark { background-color: #18181b; border: 1px solid #27272a; color: #e4e4e7; }
-    .btn-dark:hover { background-color: #27272a; }
-    .btn-lime { background-color: #bef264; color: #09090b; font-weight: 600; }
-    .btn-lime:hover { background-color: #d9f99d; }
-    .text-lime-accent { color: #bef264; }
+    * { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Background Hitam Gradasi Putih Elegan */
+    body {
+      background-color: #050507;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 45%, transparent 75%),
+        radial-gradient(circle at 85% 95%, rgba(255, 255, 255, 0.12), transparent 45%),
+        linear-gradient(180deg, #16161a 0%, #09090b 35%, #040405 100%);
+      background-attachment: fixed;
+      color: #f4f4f5;
+      min-height: 100vh;
+    }
+
+    /* Subtle Grid Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 40%, transparent 100%);
+      z-index: 0;
+    }
+
+    .glass {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 35px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-nav {
+      background: rgba(12, 12, 15, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .inp {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .inp::placeholder { color: #71717a; }
+    .inp:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
+      color: #09090b;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.18);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #f4f4f6 100%);
+      box-shadow: 0 6px 26px rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e4e4e7;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .nav-pill-active {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+      color: #09090b;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.2);
+    }
+    .nav-pill-idle {
+      color: #a1a1aa;
+    }
+    .nav-pill-idle:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased">
+<body class="antialiased selection:bg-white selection:text-black">
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-zinc-900 border border-lime-400/50 text-sm text-lime-300 shadow-xl"></div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-white text-zinc-950 font-medium text-xs shadow-2xl border border-white/40">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastText">Berhasil!</span>
+  </div>
 
   <!-- LOGIN / CONFIG MODAL -->
-  <div id="loginModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden p-4">
-    <div class="card rounded-2xl p-6 w-full max-w-md shadow-2xl">
-      <h2 class="text-lg font-bold mb-1 text-white">Koneksi Cloudflare Worker</h2>
-      <p class="text-xs text-zinc-400 mb-4">Disimpan lokal di browser lu (LocalStorage).</p>
-      <div class="space-y-3">
-        <div>
-          <label class="text-xs text-zinc-400">URL Cloudflare Worker</label>
-          <input id="cfgUrl" type="text" placeholder="https://hwid-api.kochi-devv.workers.dev" class="inp w-full mt-1 px-3 py-2 rounded-lg text-sm" />
+  <div id="loginModal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 hidden p-4">
+    <div class="glass rounded-2xl p-6 w-full max-w-md">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center shadow-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
         </div>
         <div>
-          <label class="text-xs text-zinc-400">Admin Secret</label>
-          <input id="cfgSecret" type="password" placeholder="Masukkan ADMIN_SECRET" class="inp w-full mt-1 px-3 py-2 rounded-lg text-sm" />
+          <h2 class="text-base font-bold text-white">Koneksi Cloudflare Worker</h2>
+          <p class="text-xs text-zinc-400">Disimpan aman di browser lu (LocalStorage).</p>
         </div>
-        <div class="flex gap-2 pt-2">
-          <button onclick="saveConfig()" class="btn-lime flex-1 py-2 rounded-lg text-sm transition">Masuk ke Dashboard</button>
-          <button onclick="closeConfig()" class="btn-dark px-4 py-2 rounded-lg text-sm transition">Batal</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">URL Cloudflare Worker</label>
+          <input id="cfgUrl" type="text" placeholder="https://hwid-api.kochi-devv.workers.dev" class="inp w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Admin Secret</label>
+          <input id="cfgSecret" type="password" placeholder="Masukkan ADMIN_SECRET" class="inp w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button onclick="saveConfig()" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">Masuk ke Dashboard</button>
+          <button onclick="closeConfig()" class="btn-ghost px-4 py-2.5 rounded-xl text-sm">Batal</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TOP NAV -->
-  <div class="max-w-7xl mx-auto px-4 md:px-6 pt-5 pb-12">
-    <div class="flex items-center justify-between mb-6">
-      <div class="flex items-center gap-1">
-        <button id="tabBtn-keys" onclick="switchTab('keys')" class="px-4 py-2 rounded-lg text-sm font-medium transition bg-zinc-800/80 text-white">Keys</button>
-        <button id="tabBtn-games" onclick="switchTab('games')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Games</button>
-        <button id="tabBtn-links" onclick="switchTab('links')" class="px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white">Links</button>
+  <!-- STICKY TOP NAVBAR -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- BRAND -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-white via-zinc-200 to-zinc-400 text-zinc-950 flex items-center justify-center font-bold shadow-lg shadow-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm tracking-wide text-white">KOCHI</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 border border-white/10">PANEL</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-none mt-0.5">HWID & Script Manager</p>
+        </div>
       </div>
-      <button onclick="openConfig()" class="btn-dark px-3.5 py-1.5 rounded-lg text-xs font-medium transition">Setting API</button>
+
+      <!-- CENTER MENU PILLS WITH ICONS -->
+      <nav class="flex items-center gap-1 p-1 rounded-xl bg-black/50 border border-white/10 order-3 md:order-2 w-full md:w-auto justify-center">
+        <button id="tabBtn-keys" onclick="switchTab('keys')" class="nav-pill-active flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          <span>Keys</span>
+          <span id="navCountKeys" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/15">0</span>
+        </button>
+
+        <button id="tabBtn-games" onclick="switchTab('games')" class="nav-pill-idle flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Games</span>
+          <span id="navCountGames" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/10">0</span>
+        </button>
+
+        <button id="tabBtn-links" onclick="switchTab('links')" class="nav-pill-idle flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <span>Links</span>
+        </button>
+      </nav>
+
+      <!-- RIGHT ACTIONS -->
+      <div class="flex items-center gap-2 order-2 md:order-3">
+        <button onclick="initAll()" title="Refresh Data" class="btn-ghost p-2 rounded-xl">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button onclick="openConfig()" class="btn-ghost flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>API</span>
+        </button>
+      </div>
     </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 py-7">
 
     <!-- ================================================= -->
     <!-- TAB 1: KEYS -->
     <!-- ================================================= -->
-    <div id="tab-keys" class="space-y-6">
-      <!-- STATS -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="card p-4 rounded-xl">
-          <p class="text-xs text-zinc-400">Total Key</p>
-          <p id="statTotal" class="text-2xl font-bold mt-1">0</p>
-        </div>
-        <div class="card p-4 rounded-xl">
-          <p class="text-xs text-zinc-400">User / HWID Terkunci</p>
-          <p id="statBound" class="text-2xl font-bold text-lime-accent mt-1">0</p>
-        </div>
-        <div class="card p-4 rounded-xl">
-          <p class="text-xs text-zinc-400">Aktif</p>
-          <p id="statActive" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
-        </div>
-        <div class="card p-4 rounded-xl">
-          <p class="text-xs text-zinc-400">Banned / Expired</p>
-          <p id="statInactive" class="text-2xl font-bold text-rose-400 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- LOADSTRING BUYER BOX -->
-      <div class="card rounded-2xl p-5">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
+    <section id="tab-keys" class="space-y-6">
+      <!-- STATS GRID -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-semibold text-white">Loadstring Buyer (Siap Pakai)</h2>
-            <p class="text-xs text-zinc-500">Ganti key sesuai buyer, atau klik tombol <span class="text-lime-accent">Copy Loader</span> langsung di baris key di bawah.</p>
+            <p class="text-xs text-zinc-400 font-medium">Total Key</p>
+            <p id="statTotal" class="text-3xl font-bold text-white mt-1.5 tracking-tight">0</p>
           </div>
-          <button onclick="copyDefaultLoader()" class="btn-lime px-3.5 py-1.5 rounded-lg text-xs shrink-0 transition">Copy Loadstring</button>
+          <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          </div>
         </div>
-        <pre id="keysLoaderPreview" class="inp rounded-xl p-3.5 font-mono text-xs text-lime-accent overflow-x-auto leading-relaxed"></pre>
+
+        <div class="glass rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-zinc-400 font-medium">Terkunci (HWID)</p>
+            <p id="statBound" class="text-3xl font-bold text-zinc-100 mt-1.5 tracking-tight">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-zinc-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-zinc-400 font-medium">Aktif</p>
+            <p id="statActive" class="text-3xl font-bold text-emerald-400 mt-1.5 tracking-tight">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-zinc-400 font-medium">Banned / Expired</p>
+            <p id="statInactive" class="text-3xl font-bold text-rose-400 mt-1.5 tracking-tight">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+          </div>
+        </div>
       </div>
 
-      <!-- CREATE KEY -->
-      <div class="card rounded-2xl p-5">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-sm font-semibold text-zinc-300">Buat License Key Baru</h2>
-          <button onclick="loadKeys()" class="btn-dark px-3 py-1 rounded-lg text-xs">Refresh</button>
+      <!-- TWO-COLUMN ROW: CREATE KEY + LOADSTRING -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- CREATE KEY FORM -->
+        <div class="lg:col-span-7 glass rounded-2xl p-5">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Buat License Key Baru</h2>
+              <p class="text-[11px] text-zinc-400">Kosongkan username untuk auto-detect saat buyer login.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3.5">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Username Roblox</label>
+              <input id="inUsername" type="text" placeholder="Auto-detect" class="inp w-full px-3 py-2 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Custom Key</label>
+              <input id="inCustomKey" type="text" placeholder="Auto generate" class="inp w-full px-3 py-2 rounded-xl text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Durasi Hari (0 = Lifetime)</label>
+              <input id="inDays" type="number" value="30" class="inp w-full px-3 py-2 rounded-xl text-xs" />
+            </div>
+          </div>
+
+          <button onclick="createKey()" class="btn-primary w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Generate License Key</span>
+          </button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <input id="inUsername" type="text" placeholder="Username Roblox (Kosong = Auto)" class="inp px-3 py-2 rounded-lg text-sm" />
-          <input id="inCustomKey" type="text" placeholder="Custom Key (Kosong = Auto)" class="inp px-3 py-2 rounded-lg text-sm" />
-          <input id="inDays" type="number" placeholder="Durasi Hari (0 = Lifetime)" value="30" class="inp px-3 py-2 rounded-lg text-sm" />
-          <button onclick="createKey()" class="btn-lime py-2 rounded-lg text-sm transition">+ Generate Key</button>
+
+        <!-- LOADSTRING QUICK BOX -->
+        <div class="lg:col-span-5 glass rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                </div>
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Loadstring Buyer</h2>
+                  <p class="text-[11px] text-zinc-400">Siap kirim ke executor buyer</p>
+                </div>
+              </div>
+              <button onclick="copyDefaultLoader()" class="btn-ghost flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre id="keysLoaderPreview" class="inp rounded-xl p-3.5 font-mono text-[11px] text-zinc-200 overflow-x-auto leading-relaxed"></pre>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-3">Tip: Klik tombol <span class="text-zinc-300 font-medium">Loader</span> di tabel bawah untuk copy otomatis sesuai key buyer.</p>
         </div>
       </div>
 
       <!-- KEYS TABLE -->
-      <div class="card rounded-2xl overflow-hidden">
-        <div class="p-4 border-b border-zinc-800 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
-          <h2 class="text-sm font-semibold text-zinc-300">Daftar License</h2>
-          <input id="searchKeyInput" oninput="renderKeysTable()" type="text" placeholder="Cari key / username / HWID..." class="inp px-3 py-1.5 rounded-lg text-xs w-full sm:w-64" />
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="p-4 md:p-5 border-b border-white/10 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            <h2 class="text-sm font-semibold text-white">Daftar License</h2>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="searchKeyInput" oninput="renderKeysTable()" type="text" placeholder="Cari key, username, HWID..." class="inp w-full pl-9 pr-3 py-2 rounded-xl text-xs" />
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-900/60 text-zinc-500 text-xs uppercase">
+            <thead class="bg-white/[0.03] text-zinc-400 text-[11px] uppercase tracking-wider border-b border-white/5">
               <tr>
-                <th class="p-4">License Key</th>
-                <th class="p-4">Username Roblox</th>
-                <th class="p-4">HWID</th>
-                <th class="p-4">Expired</th>
-                <th class="p-4">Status</th>
-                <th class="p-4 text-right">Aksi</th>
+                <th class="py-3.5 px-5 font-medium">License Key</th>
+                <th class="py-3.5 px-4 font-medium">Username Roblox</th>
+                <th class="py-3.5 px-4 font-medium">HWID</th>
+                <th class="py-3.5 px-4 font-medium">Expired</th>
+                <th class="py-3.5 px-4 font-medium">Status</th>
+                <th class="py-3.5 px-5 text-right font-medium">Aksi</th>
               </tr>
             </thead>
-            <tbody id="keysTableBody" class="divide-y divide-zinc-800/70">
-              <tr><td colspan="6" class="p-6 text-center text-zinc-500">Memuat data...</td></tr>
+            <tbody id="keysTableBody" class="divide-y divide-white/[0.06]">
+              <tr><td colspan="6" class="p-8 text-center text-zinc-500 text-xs">Memuat data...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ================================================= -->
     <!-- TAB 2: GAMES -->
     <!-- ================================================= -->
-    <div id="tab-games" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <section id="tab-games" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- LEFT: FORM GAME -->
-      <div class="lg:col-span-5 card rounded-2xl p-5 flex flex-col justify-between">
+      <div class="lg:col-span-5 glass rounded-2xl p-5 flex flex-col justify-between">
         <div class="space-y-4">
+          <div class="flex items-center gap-2.5 pb-2 border-b border-white/10">
+            <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Upload / Edit Script Game</h2>
+              <p class="text-[11px] text-zinc-400">Otomatis terhubung via PlaceId di loader.</p>
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">edit game (opsional)</label>
-            <select id="gameSelectEdit" onchange="onSelectEditGame(this.value)" class="inp w-full px-3 py-2.5 rounded-lg text-sm">
-              <option value="">— game baru —</option>
+            <label class="block text-[11px] text-zinc-400 mb-1.5">Pilih Game untuk Edit (Opsional)</label>
+            <select id="gameSelectEdit" onchange="onSelectEditGame(this.value)" class="inp w-full px-3.5 py-2.5 rounded-xl text-xs">
+              <option value="">— Tambah Game Baru —</option>
             </select>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs text-zinc-400 mb-1.5">slug</label>
-              <input id="gSlug" type="text" placeholder="throwfood" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+              <label class="block text-[11px] text-zinc-400 mb-1.5">Slug</label>
+              <input id="gSlug" type="text" placeholder="throwfood" class="inp w-full px-3.5 py-2 rounded-xl text-xs" />
             </div>
             <div>
-              <label class="block text-xs text-zinc-400 mb-1.5">nama game</label>
-              <input id="gName" type="text" placeholder="Throw Food For Animals" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+              <label class="block text-[11px] text-zinc-400 mb-1.5">Nama Game</label>
+              <input id="gName" type="text" placeholder="Throw Food For Animals" class="inp w-full px-3.5 py-2 rounded-xl text-xs" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs text-zinc-400 mb-1.5">place id</label>
-              <input id="gPlaceId" type="text" placeholder="120219252362013" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+              <label class="block text-[11px] text-zinc-400 mb-1.5">Place ID</label>
+              <input id="gPlaceId" type="text" placeholder="120219252362013" class="inp w-full px-3.5 py-2 rounded-xl text-xs font-mono" />
             </div>
             <div>
-              <label class="block text-xs text-zinc-400 mb-1.5">build tag</label>
-              <input id="gBuildTag" type="text" placeholder="auto" class="inp w-full px-3 py-2 rounded-lg text-sm" />
+              <label class="block text-[11px] text-zinc-400 mb-1.5">Build Tag</label>
+              <input id="gBuildTag" type="text" placeholder="auto" class="inp w-full px-3.5 py-2 rounded-xl text-xs font-mono" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">file .lua</label>
-            <div class="inp rounded-lg px-3 py-2">
-              <input id="gFile" type="file" accept=".lua,.txt" onchange="onFileSelected(event)" class="text-xs text-zinc-300 w-full file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-zinc-200 file:text-zinc-900 hover:file:bg-white cursor-pointer" />
+            <label class="block text-[11px] text-zinc-400 mb-1.5">Upload File .lua</label>
+            <div class="inp rounded-xl px-3 py-2">
+              <input id="gFile" type="file" accept=".lua,.txt" onchange="onFileSelected(event)" class="text-xs text-zinc-300 w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black hover:file:bg-zinc-200 cursor-pointer" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">atau paste full source</label>
-            <textarea id="gSource" rows="7" placeholder="-- tempel seluruh source game baru di sini" class="inp w-full px-3 py-2.5 rounded-lg text-xs font-mono leading-relaxed"></textarea>
+            <label class="block text-[11px] text-zinc-400 mb-1.5">Atau Paste Full Source</label>
+            <textarea id="gSource" rows="6" placeholder="-- tempel seluruh source game di sini" class="inp w-full px-3.5 py-2.5 rounded-xl text-xs font-mono leading-relaxed"></textarea>
           </div>
 
           <div class="flex items-center gap-2.5 pt-1">
-            <button id="btnSaveGame" onclick="saveGame()" class="btn-lime px-5 py-2.5 rounded-lg text-sm transition">Simpan Game</button>
-            <button onclick="resetGameForm()" class="btn-dark px-5 py-2.5 rounded-lg text-sm transition">Kosongkan</button>
+            <button id="btnSaveGame" onclick="saveGame()" class="btn-primary flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Simpan Game</span>
+            </button>
+            <button onclick="resetGameForm()" class="btn-ghost px-4 py-2.5 rounded-xl text-xs">Kosongkan</button>
           </div>
         </div>
 
-        <p class="text-xs text-zinc-500 mt-5 leading-relaxed">
-          Source disimpan aman di Cloudflare KV (tidak bisa dibuka tanpa Key). Kalau belum ada penanda <span class="text-lime-accent font-mono">KOCHI_BUILD</span>, worker nambahin sendiri di baris pertama.
+        <p class="text-[11px] text-zinc-500 mt-5 leading-relaxed border-t border-white/5 pt-3">
+          Source disimpan aman di Cloudflare KV (terkunci Key + HWID). Penanda <span class="text-zinc-300 font-mono">KOCHI_BUILD</span> otomatis ditambahkan jika belum ada.
         </p>
       </div>
 
       <!-- RIGHT: LIST GAMES -->
-      <div class="lg:col-span-7 card rounded-2xl p-5 flex flex-col">
-        <div class="mb-4">
-          <label class="block text-xs text-zinc-400 mb-1.5">cari</label>
-          <div class="flex gap-2">
-            <input id="searchGameInput" oninput="renderGamesList()" type="text" placeholder="nama atau slug" class="inp flex-1 px-3 py-2 rounded-lg text-sm" />
-            <button onclick="loadGames()" class="btn-dark px-4 py-2 rounded-lg text-sm transition">Refresh</button>
+      <div class="lg:col-span-7 glass rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center mb-4">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <h2 class="text-sm font-semibold text-white">Daftar Script Game</h2>
+          </div>
+          <div class="flex gap-2 w-full sm:w-auto">
+            <div class="relative flex-1 sm:w-60">
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="searchGameInput" oninput="renderGamesList()" type="text" placeholder="Cari nama / slug..." class="inp w-full pl-9 pr-3 py-2 rounded-xl text-xs" />
+            </div>
+            <button onclick="loadGames()" class="btn-ghost px-3 py-2 rounded-xl text-xs">Refresh</button>
           </div>
         </div>
 
         <div class="overflow-x-auto flex-1">
           <table class="w-full text-left text-sm">
-            <thead class="text-zinc-500 text-xs uppercase border-b border-zinc-800">
+            <thead class="text-zinc-400 text-[11px] uppercase tracking-wider border-b border-white/10">
               <tr>
-                <th class="py-2.5 pr-3 font-medium">GAME</th>
-                <th class="py-2.5 px-3 font-medium">SLUG</th>
-                <th class="py-2.5 pl-3 text-right font-medium"></th>
+                <th class="py-3 pr-3 font-medium">Game</th>
+                <th class="py-3 px-3 font-medium">Slug</th>
+                <th class="py-3 pl-3 text-right font-medium">Aksi</th>
               </tr>
             </thead>
-            <tbody id="gamesListBody" class="divide-y divide-zinc-800/80">
-              <tr><td colspan="3" class="py-8 text-center text-zinc-500">Memuat daftar game...</td></tr>
+            <tbody id="gamesListBody" class="divide-y divide-white/[0.06]">
+              <tr><td colspan="3" class="py-10 text-center text-zinc-500 text-xs">Memuat daftar game...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ================================================= -->
     <!-- TAB 3: LINKS -->
     <!-- ================================================= -->
-    <div id="tab-links" class="hidden space-y-5">
+    <section id="tab-links" class="hidden space-y-5">
       <!-- UNIVERSAL LOADER -->
-      <div class="card rounded-2xl p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-semibold text-white">Universal Loadstring (Auto-Detect Game via PlaceId)</h2>
-            <p class="text-xs text-zinc-500">Kasih 2 baris ini ke buyer (ganti KEY sesuai key buyer).</p>
+      <div class="glass rounded-2xl p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Universal Loadstring (Auto-Detect PlaceId)</h2>
+              <p class="text-xs text-zinc-400">Satu loader untuk semua game terdaftar. Ganti key sesuai buyer.</p>
+            </div>
           </div>
-          <button onclick="copyDefaultLoader()" class="btn-lime px-3.5 py-1.5 rounded-lg text-xs shrink-0 transition">Copy Loadstring</button>
+          <button onclick="copyDefaultLoader()" class="btn-primary px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>Copy Loadstring</span>
+          </button>
         </div>
-        <pre id="linksUniversalLoader" class="inp rounded-xl p-3.5 font-mono text-xs text-lime-accent overflow-x-auto leading-relaxed"></pre>
+        <pre id="linksUniversalLoader" class="inp rounded-xl p-4 font-mono text-xs text-zinc-200 overflow-x-auto leading-relaxed"></pre>
       </div>
 
       <!-- ENDPOINTS -->
-      <div class="card rounded-2xl p-5 space-y-3">
+      <div class="glass rounded-2xl p-5 space-y-3">
         <h2 class="text-sm font-semibold text-white">Endpoint API Worker</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
             <div class="truncate">
-              <p class="text-xs text-zinc-500">Loader URL</p>
-              <p id="linkLoaderUrl" class="font-mono text-xs text-lime-accent truncate mt-0.5">-</p>
+              <p class="text-[11px] text-zinc-500">Loader Endpoint</p>
+              <p id="linkLoaderUrl" class="font-mono text-xs text-white truncate mt-0.5">-</p>
             </div>
-            <button onclick="copyText(getApiUrl() + '/loader')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
+            <button onclick="copyText(getApiUrl() + '/loader', 'URL Loader disalin!')" class="btn-ghost px-3 py-1.5 rounded-lg text-xs shrink-0">Copy</button>
           </div>
           <div class="inp rounded-xl p-3.5 flex items-center justify-between gap-2">
             <div class="truncate">
-              <p class="text-xs text-zinc-500">Verify Key + HWID + Username</p>
-              <p id="linkVerifyUrl" class="font-mono text-xs text-lime-accent truncate mt-0.5">-</p>
+              <p class="text-[11px] text-zinc-500">Verify Endpoint (Key + HWID + User)</p>
+              <p id="linkVerifyUrl" class="font-mono text-xs text-white truncate mt-0.5">-</p>
             </div>
-            <button onclick="copyText(getApiUrl() + '/api/verify')" class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy</button>
+            <button onclick="copyText(getApiUrl() + '/api/verify', 'URL Verify disalin!')" class="btn-ghost px-3 py-1.5 rounded-lg text-xs shrink-0">Copy</button>
           </div>
         </div>
       </div>
 
       <!-- PER-GAME LOADER -->
-      <div class="card rounded-2xl p-5">
-        <h2 class="text-sm font-semibold text-white mb-1">Loadstring Khusus per Game (Paksa Slug)</h2>
-        <p class="text-xs text-zinc-500 mb-3">Pakai ini kalau lu mau paksa jalanin game tertentu tanpa cek PlaceId.</p>
+      <div class="glass rounded-2xl p-5">
+        <div class="mb-3.5">
+          <h2 class="text-sm font-semibold text-white">Loadstring Khusus per Game (Paksa Slug)</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Gunakan ini kalau ingin menjalankan game tertentu tanpa cek PlaceId.</p>
+        </div>
         <div id="linksGameList" class="space-y-2.5">
           <p class="text-xs text-zinc-500">Belum ada game yang tersimpan.</p>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+  </main>
 
   <script>
     let allKeys = [];
@@ -284,10 +525,14 @@
 
     function showToast(msg) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
+      document.getElementById("toastText").textContent = msg;
       t.classList.remove("hidden");
+      t.classList.add("flex");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add("hidden");
+        t.classList.remove("flex");
+      }, 2400);
     }
 
     function copyText(text, msg = "Disalin ke clipboard!") {
@@ -320,7 +565,11 @@
     }
 
     function copyKeyLoader(key) {
-      copyText(buildLoaderSnippet(key), `Loader untuk ${key} disalin!`);
+      copyText(buildLoaderSnippet(key), `Loader ${key} disalin!`);
+    }
+
+    function copyGameLoader(slug) {
+      copyText(buildLoaderSnippet(getSampleKey(), slug), `Loader game '${slug}' disalin!`);
     }
 
     function switchTab(tab) {
@@ -328,10 +577,13 @@
       ["keys", "games", "links"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tabBtn-${t}`);
+        const badge = btn.querySelector("span[id^='navCount']");
         if (t === tab) {
-          btn.className = "px-4 py-2 rounded-lg text-sm font-medium transition bg-zinc-800/80 text-white";
+          btn.className = "nav-pill-active flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition";
+          if (badge) badge.className = "text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/15";
         } else {
-          btn.className = "px-4 py-2 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white";
+          btn.className = "nav-pill-idle flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition";
+          if (badge) badge.className = "text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/10";
         }
       });
       if (tab === "links") renderLinksTab();
@@ -381,6 +633,7 @@
       try {
         const data = await apiFetch("/api/admin/keys");
         allKeys = data.keys || [];
+        document.getElementById("navCountKeys").textContent = allKeys.length;
         updateKeyStats();
         updateLoaderPreviews();
         renderKeysTable();
@@ -408,36 +661,55 @@
 
       const tbody = document.getElementById("keysTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-zinc-500">Belum ada license key.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-zinc-500 text-xs">Belum ada license key.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(k => {
         const isExpired = k.expiresAt && Date.now() > k.expiresAt;
         const expText = k.expiresAt ? new Date(k.expiresAt).toLocaleDateString("id-ID") : "Lifetime";
-        let badge = `<span class="px-2 py-1 text-xs rounded-full bg-emerald-500/10 text-emerald-400">Aktif</span>`;
-        if (k.status === "banned") badge = `<span class="px-2 py-1 text-xs rounded-full bg-rose-500/10 text-rose-400">Banned</span>`;
-        else if (isExpired) badge = `<span class="px-2 py-1 text-xs rounded-full bg-amber-500/10 text-amber-400">Expired</span>`;
+
+        let badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Aktif</span>`;
+        if (k.status === "banned") {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Banned</span>`;
+        } else if (isExpired) {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Expired</span>`;
+        }
 
         const userDisplay = k.username
-          ? `<span class="text-lime-accent font-medium">@${esc(k.username)}</span>`
-          : `<span class="text-zinc-600">Auto-detect</span>`;
+          ? `<span class="text-white font-medium">@${esc(k.username)}</span>`
+          : `<span class="text-zinc-500 text-xs">Auto-detect</span>`;
+
+        const hwidDisplay = k.hwid
+          ? `<span class="font-mono text-xs text-zinc-300 bg-white/5 px-2 py-0.5 rounded-md border border-white/5">${esc(k.hwid.slice(0, 14))}${k.hwid.length > 14 ? "..." : ""}</span>`
+          : `<span class="text-zinc-600 text-xs">Belum dipakai</span>`;
 
         return `
-          <tr class="hover:bg-zinc-900/50 transition">
-            <td class="p-4 font-mono text-xs text-zinc-200 whitespace-nowrap">
-              ${esc(k.key)}
-              <button onclick="copyText('${esc(k.key)}', 'Key disalin!')" class="ml-1.5 text-zinc-500 hover:text-white" title="Copy Key">📋</button>
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3.5 px-5 font-mono text-xs text-white whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <span>${esc(k.key)}</span>
+                <button onclick="copyText('${esc(k.key)}', 'Key disalin!')" class="text-zinc-500 hover:text-white transition" title="Copy Key">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+              </div>
             </td>
-            <td class="p-4 text-sm">${userDisplay}</td>
-            <td class="p-4 font-mono text-xs text-zinc-400">${k.hwid ? esc(k.hwid.slice(0, 16)) + (k.hwid.length > 16 ? "..." : "") : "<span class='text-zinc-600'>Belum dipakai</span>"}</td>
-            <td class="p-4 text-xs text-zinc-300">${expText}</td>
-            <td class="p-4">${badge}</td>
-            <td class="p-4 text-right space-x-1 whitespace-nowrap">
-              <button onclick="copyKeyLoader('${esc(k.key)}')" class="px-2.5 py-1 rounded text-xs border border-lime-400/40 text-lime-accent hover:bg-lime-400/10">Copy Loader</button>
-              <button onclick="updateKey('${esc(k.key)}', 'reset_lock')" class="btn-dark px-2.5 py-1 rounded text-xs text-amber-400">Reset Lock</button>
-              <button onclick="updateKey('${esc(k.key)}', 'toggle_ban')" class="btn-dark px-2.5 py-1 rounded text-xs">${k.status === "banned" ? "Unban" : "Ban"}</button>
-              <button onclick="deleteKey('${esc(k.key)}')" class="px-2.5 py-1 rounded text-xs border border-rose-500/40 text-rose-400 hover:bg-rose-500/10">Hapus</button>
+            <td class="py-3.5 px-4 text-xs">${userDisplay}</td>
+            <td class="py-3.5 px-4">${hwidDisplay}</td>
+            <td class="py-3.5 px-4 text-xs text-zinc-300 whitespace-nowrap">${expText}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="copyKeyLoader('${esc(k.key)}')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-medium flex items-center gap-1" title="Copy Loadstring">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                  <span>Loader</span>
+                </button>
+                <button onclick="updateKey('${esc(k.key)}', 'reset_lock')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] text-amber-300" title="Reset Username & HWID">Reset</button>
+                <button onclick="updateKey('${esc(k.key)}', 'toggle_ban')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]">${k.status === "banned" ? "Unban" : "Ban"}</button>
+                <button onclick="deleteKey('${esc(k.key)}')" class="p-1.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/15 transition" title="Hapus Key">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -466,7 +738,7 @@
         method: "PUT",
         body: JSON.stringify({ action })
       });
-      showToast("License diupdate!");
+      showToast("License berhasil diupdate!");
       loadKeys();
     }
 
@@ -482,6 +754,7 @@
       try {
         const data = await apiFetch("/api/admin/games");
         allGames = data.games || [];
+        document.getElementById("navCountGames").textContent = allGames.length;
         renderGameDropdown();
         renderGamesList();
         if (activeTab === "links") renderLinksTab();
@@ -491,7 +764,7 @@
     function renderGameDropdown() {
       const sel = document.getElementById("gameSelectEdit");
       const currentVal = sel.value;
-      sel.innerHTML = `<option value="">— game baru —</option>` +
+      sel.innerHTML = `<option value="">— Tambah Game Baru —</option>` +
         allGames.map(g => `<option value="${esc(g.slug)}">${esc(g.name)} (${esc(g.slug)})</option>`).join("");
       if (allGames.some(g => g.slug === currentVal)) sel.value = currentVal;
     }
@@ -504,33 +777,34 @@
 
       const tbody = document.getElementById("gamesListBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-zinc-500">Belum ada game. Tambah di form kiri.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="py-10 text-center text-zinc-500 text-xs">Belum ada game. Upload di form kiri.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(g => {
         const metaLine = [
-          esc(g.slug),
           `${g.size || 0} B`,
           esc(g.buildTag || g.slug),
-          g.placeId ? `place ${esc(g.placeId)}` : null
+          g.placeId ? `Place ${esc(g.placeId)}` : null
         ].filter(Boolean).join(" · ");
 
-        const loaderCode = buildLoaderSnippet(getSampleKey(), g.slug);
-
         return `
-          <tr class="hover:bg-zinc-900/40 transition">
+          <tr class="hover:bg-white/[0.03] transition">
             <td class="py-3.5 pr-3">
-              <div class="font-semibold text-white text-sm">${esc(g.name)}</div>
-              <div class="text-xs text-zinc-500 mt-0.5 font-mono">${metaLine}</div>
+              <div class="font-semibold text-white text-xs sm:text-sm">${esc(g.name)}</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5 font-mono">${metaLine}</div>
             </td>
-            <td class="py-3.5 px-3 font-mono text-xs text-lime-accent whitespace-nowrap">
-              ${esc(g.slug)}
+            <td class="py-3.5 px-3 font-mono text-xs text-zinc-200 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">${esc(g.slug)}</span>
             </td>
-            <td class="py-3.5 pl-3 text-right whitespace-nowrap space-x-1">
-              <button onclick="editGame('${esc(g.slug)}')" class="btn-dark px-2.5 py-1 rounded-md text-xs">edit</button>
-              <button onclick='copyText(${JSON.stringify(loaderCode)}, "Loader game disalin!")' class="btn-dark px-2.5 py-1 rounded-md text-xs">copy loader</button>
-              <button onclick="deleteGame('${esc(g.slug)}')" class="px-2.5 py-1 rounded-md text-xs border border-rose-500/40 text-rose-400 hover:bg-rose-500/10">hapus</button>
+            <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="editGame('${esc(g.slug)}')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]">Edit</button>
+                <button onclick="copyGameLoader('${esc(g.slug)}')" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]">Copy Loader</button>
+                <button onclick="deleteGame('${esc(g.slug)}')" class="p-1.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/15 transition" title="Hapus Game">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -592,7 +866,7 @@
       if (!slug || !source.trim()) return alert("Slug dan Source .lua wajib diisi bro!");
 
       btn.disabled = true;
-      btn.textContent = "Menyimpan...";
+      btn.querySelector("span").textContent = "Menyimpan...";
       try {
         const res = await apiFetch("/api/admin/games", {
           method: "POST",
@@ -606,7 +880,7 @@
         alert("Gagal menyimpan game.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Simpan Game";
+        btn.querySelector("span").textContent = "Simpan Game";
       }
     }
 
@@ -634,12 +908,15 @@
       container.innerHTML = allGames.map(g => {
         const loader = buildLoaderSnippet(getSampleKey(), g.slug);
         return `
-          <div class="inp rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="inp rounded-xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium text-white mb-1">${esc(g.name)} <span class="text-xs text-zinc-500 font-mono">(${esc(g.slug)})</span></p>
-              <pre class="font-mono text-xs text-lime-accent overflow-x-auto leading-relaxed">${esc(loader)}</pre>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-xs font-semibold text-white">${esc(g.name)}</span>
+                <span class="text-[10px] text-zinc-400 font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10">${esc(g.slug)}</span>
+              </div>
+              <pre class="font-mono text-[11px] text-zinc-300 overflow-x-auto leading-relaxed">${esc(loader)}</pre>
             </div>
-            <button onclick='copyText(${JSON.stringify(loader)}, "Loader game disalin!")' class="btn-dark px-3 py-1.5 rounded-lg text-xs shrink-0">copy loader</button>
+            <button onclick="copyGameLoader('${esc(g.slug)}')" class="btn-ghost px-3 py-1.5 rounded-lg text-xs shrink-0">Copy Loader</button>
           </div>
         `;
       }).join("");
